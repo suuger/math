@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172957">
+<title>ROTATE! 점을 돌려보자</title>
+<style>
+:root{--navy:#243653;--blue:#48658f;--lav:#eeedf5;--ink:#263247;--muted:#707b8d;--paper:#f4f5f6;--line:#e1e4e8;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;line-height:1.5}
+header{background:var(--navy);color:white;padding:23px 18px 21px;border-radius:0}
+.wrap{max-width:760px;margin:auto}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:#c7d6ff;font-weight:800}
+h1{font-size:clamp(30px,8vw,43px);line-height:1.1;margin:7px 0}
+header p{margin:8px 0 0;color:#e0e8ff;font-size:14px}
+main{max-width:760px;margin:auto;padding:17px 14px 38px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px;box-shadow:none}
+h2{font-size:19px;margin:0 0 5px;color:var(--navy)}
+.sub{font-size:13px;color:var(--muted);margin:0 0 13px}
+.graph-wrap{background:#fff;border:1px solid #e5e8ed;border-radius:8px;overflow:hidden}
+svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.axis{stroke:#9aa8c4;stroke-width:1.5}
+.gridline{stroke:#e9eef8;stroke-width:1}
+.vector{stroke:#3459aa;stroke-width:3;stroke-linecap:round}
+.rotated{stroke:#8b68ca;stroke-width:3;stroke-linecap:round}
+.dash{stroke-dasharray:5 5;stroke-width:1.7}
+.point{fill:#3459aa;stroke:white;stroke-width:2;cursor:grab}
+.point:active{cursor:grabbing}
+.point2{fill:#8b68ca;stroke:white;stroke-width:2}
+label{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+input[type=range]{width:100%;accent-color:#526fc1;margin:9px 0 3px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
+.control{background:#f5f6f7;border-radius:8px;padding:10px 12px;min-width:0}
+.number{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.coord-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.coord{background:#eef1f5;border-radius:8px;padding:11px}
+.coord.p2{background:#f1eff6}
+.coord small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.coord strong{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:1px solid #dfe3e9;border-radius:8px;padding:10px 13px;font-weight:700;font-size:13px;background:#f4f5f7;color:var(--navy);cursor:pointer}
+button.primary{background:var(--navy);border-color:var(--navy);color:white}
+button:focus-visible,input:focus-visible{outline:3px solid #9eafff;outline-offset:2px}
+.note{font-size:12px;color:var(--muted);margin:9px 0 0}
+.formula{background:#f5f6f7;border:1px solid #e5e8ed;border-radius:8px;padding:13px;margin:12px 0;text-align:center;font-family:Georgia,serif;font-size:clamp(16px,4vw,20px);overflow-wrap:anywhere}
+.steps{display:grid;gap:0}
+.step{position:relative;border:0;border-top:1px solid var(--line);border-radius:0;padding:15px 2px;background:transparent}
+.step:first-child{border-top:0;padding-top:5px}
+.step b{display:block;color:var(--navy);font-size:13px;letter-spacing:.01em;margin-bottom:5px}
+.step p{margin:0;font-size:14px;color:#46516a}
+.step .math{font-family:Georgia,serif;font-size:17px;line-height:1.65;margin-top:7px;overflow-wrap:anywhere;color:#26385f}
+.step.active{border-color:var(--line);background:transparent;box-shadow:none}
+footer{text-align:center;color:#7b86a0;font-size:12px;padding:5px 15px 24px}
+@media(min-width:620px){main{padding-top:23px}.card{padding:20px}.controls{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:370px){.controls{grid-template-columns:1fr}.coord strong{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="eyebrow">수학탐구동아리 · 문화제 체험</div>
+  <h1>ROTATE!<br>점을 돌려보자.</h1>
+  <p>점을 움직여 보며 회전 전후의 좌표를 비교해 보세요.</p>
+</div></header>
+<main>
+<section class="card">
+  <h2>01. 회전 시뮬레이터</h2>
+  <p class="sub">파란 점 P를 손가락으로 드래그하거나 각도를 조절해 보세요.</p>
+  <div class="graph-wrap">
+  <svg id="plane" viewBox="0 0 340 340" role="img" aria-label="점 P와 회전한 점 P 프라임을 보여주는 좌표평면">
+    <defs><marker id="arrowBlue" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#3459aa" stroke-width="1.2"/></marker><marker id="arrowLav" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#8b68ca" stroke-width="1.2"/></marker></defs>
+    <g id="grid"></g>
+    <line class="axis" x1="18" y1="170" x2="322" y2="170"/><line class="axis" x1="170" y1="322" x2="170" y2="18"/>
+    <path d="M315 166 L322 170 L315 174 M166 25 L170 18 L174 25" fill="none" stroke="#9aa8c4" stroke-width="1.5"/>
+    <text x="326" y="185" font-size="11" fill="#68738d">x</text><text x="181" y="18" font-size="11" fill="#68738d">y</text><text x="178" y="184" font-size="10" fill="#68738d">O</text>
+    <path id="arc" fill="none" stroke="#b4a4e9" stroke-width="2" stroke-dasharray="4 4"/>
+    <line id="baseX" class="vector" x1="170" y1="170" x2="220" y2="170" marker-end="url(#arrowBlue)"/>
+    <line id="baseY" class="vector dash" x1="220" y1="170" x2="220" y2="145"/>
+    <line id="rotLine" class="rotated" x1="170" y1="170" x2="220" y2="120" marker-end="url(#arrowLav)"/>
+    <line id="guide" stroke="#aab5cd" class="dash" x1="220" y1="120" x2="220" y2="170"/>
+    <circle id="pprime" class="point2" cx="220" cy="120" r="7"/>
+    <circle id="p" class="point" cx="220" cy="145" r="9"/>
+    <text id="pLabel" x="232" y="139" font-size="12" font-weight="700" fill="#3459aa">P</text>
+    <text id="ppLabel" x="232" y="111" font-size="12" font-weight="700" fill="#8b68ca">P′</text>
+    <text id="angleLabel" x="184" y="145" font-size="12" fill="#8b68ca">θ</text>
+  </svg></div>
+  <div class="controls">
+    <div class="control">
+      <label for="angle">회전 각도 <span class="number" id="angleVal">45°</span></label>
+      <input id="angle" type="range" min="-180" max="360" step="1" value="45">
+    </div>
+    <div class="control">
+      <label for="xval">점 P의 x좌표 <span class="number" id="xVal">2.0</span></label>
+      <input id="xval" type="range" min="-5" max="5" step=".1" value="2">
+      <label for="yval" style="margin-top:8px">점 P의 y좌표 <span class="number" id="yVal">1.0</span></label>
+      <input id="yval" type="range" min="-5" max="5" step=".1" value="1">
+    </div>
+  </div>
+  <div class="coord-row">
+    <div class="coord"><small>회전 전 · P(a, b)</small><strong id="before">(2.0, 1.0)</strong></div>
+    <div class="coord p2"><small>회전 후 · P′(a′, b′)</small><strong id="after">(0.7, 2.1)</strong></div>
+  </div>
+  <div class="btnrow">
+    <button class="primary" id="rotate90">+90° 돌리기</button>
+    <button id="reset">처음으로</button>
+    <button id="toggleVectors">벡터 성분 보기</button>
+  </div>
+  <p class="note">※ 반시계 방향이 양(+)의 각도입니다. 그래프의 파란 점을 직접 움직여 보세요.</p>
+</section>
+
+<section class="card">
+  <h2>02. 회전변환의 원리</h2>
+  <p class="sub">회전 전의 점을 두 방향의 벡터로 나누고, 각각 회전한 뒤 다시 더합니다.</p>
+  <div class="formula">(a, b) = (a, 0) + (0, b)</div>
+  <div class="steps" id="steps">
+    <div class="step active"><b>STEP 1 · 벡터로 분해</b><p>점 P(a, b)를 x축 방향과 y축 방향의 성분으로 나눕니다.</p><div class="math">(a, 0) &nbsp;+&nbsp; (0, b)</div></div>
+    <div class="step"><b>STEP 2 · 각각 회전</b><p>x축 성분은 θ만큼, y축 성분은 원래 각도가 90°이므로 90°+θ만큼 회전합니다.</p><div class="math">(a,0) → (a cosθ, a sinθ)<br>(0,b) → (−b sinθ, b cosθ)</div></div>
+    <div class="step"><b>STEP 3 · 회전한 벡터 합산</b><p>회전한 두 벡터의 x좌표끼리, y좌표끼리 더합니다.</p><div class="math">(a cosθ − b sinθ,<br>a sinθ + b cosθ)</div></div>
+    <div class="step"><b>STEP 4 · 공식 완성!</b><p>따라서 원점을 중심으로 θ만큼 반시계 회전한 점의 좌표는 다음과 같습니다.</p><div class="math"><strong>a′ = a cosθ − b sinθ<br>b′ = a sinθ + b cosθ</strong></div></div>
+  </div>
+  <p class="note">위 시뮬레이터에서 점의 위치와 각도를 바꿔 보며 각 단계의 의미를 확인해 보세요.</p>
+</section>
+</main>
+<footer>수학탐구동아리 · 점 하나에서 시작하는 회전의 원리</footer>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const svg=$('plane'), angle=$('angle'), xr=$('xval'), yr=$('yval');
+ const scale=25, origin=170;
+ let showVectors=false, dragging=false;
+ const fmt=n=>Math.abs(n)<.0005?'0.0':n.toFixed(1);
+ function xy(x,y){return [origin+x*scale,origin-y*scale]}
+ function setLine(id,x1,y1,x2,y2){const e=$(id);e.setAttribute('x1',x1);e.setAttribute('y1',y1);e.setAttribute('x2',x2);e.setAttribute('y2',y2)}
+ function update(){
+   const a=+xr.value,b=+yr.value,t=+angle.value*Math.PI/180;
+   const c=Math.cos(t),s=Math.sin(t),ap=a*c-b*s,bp=a*s+b*c;
+   const [px,py]=xy(a,b),[qx,qy]=xy(ap,bp),[ox,oy]=xy(0,0);
+   $('p').setAttribute('cx',px);$('p').setAttribute('cy',py);
+   $('pprime').setAttribute('cx',qx);$('pprime').setAttribute('cy',qy);
+   $('pLabel').setAttribute('x',px+11);$('pLabel').setAttribute('y',py-10);
+   $('ppLabel').setAttribute('x',qx+10);$('ppLabel').setAttribute('y',qy-10);
+   setLine('rotLine',ox,oy,qx,qy);setLine('guide',qx,qy,px,py);
+   setLine('baseX',ox,oy,px,oy);setLine('baseY',px,oy,px,py);
+   $('baseX').style.opacity=showVectors?1:0;$('baseY').style.opacity=showVectors?1:0;
+   $('guide').style.opacity=showVectors?1:.65;
+   const r=Math.max(8,Math.hypot(a,b)*scale), start=-Math.atan2(b,a), end=start-t;
+   const steps=40, pts=[];
+   for(let i=0;i<=steps;i++){const u=i/steps,ang=start+(end-start)*u;pts.push(`${i?'L':'M'} ${origin+r*Math.cos(ang)} ${origin+r*Math.sin(ang)}`)}
+   $('arc').setAttribute('d',pts.join(' '));
+   $('angleLabel').setAttribute('x',origin+26*Math.cos(start-t/2));$('angleLabel').setAttribute('y',origin+26*Math.sin(start-t/2));
+   $('angleLabel').textContent='θ';
+   $('angleVal').textContent=angle.value+'°';$('xVal').textContent=fmt(a);$('yVal').textContent=fmt(b);
+   $('before').textContent=`(${fmt(a)}, ${fmt(b)})`;$('after').textContent=`(${fmt(ap)}, ${fmt(bp)})`;
+ }
+ function pointerToPoint(e){
+   const rect=svg.getBoundingClientRect(), vbX=(e.clientX-rect.left)*340/rect.width, vbY=(e.clientY-rect.top)*340/rect.height;
+   xr.value=Math.max(-5,Math.min(5,((vbX-origin)/scale))).toFixed(1);
+   yr.value=Math.max(-5,Math.min(5,((origin-vbY)/scale))).toFixed(1);update();
+ }
+ $('p').addEventListener('pointerdown',e=>{dragging=true;$('p').setPointerCapture(e.pointerId);pointerToPoint(e)});
+ $('p').addEventListener('pointermove',e=>{if(dragging)pointerToPoint(e)});
+ $('p').addEventListener('pointerup',()=>dragging=false);
+ $('p').addEventListener('pointercancel',()=>dragging=false);
+ [angle,xr,yr].forEach(el=>el.addEventListener('input',update));
+ $('rotate90').addEventListener('click',()=>{angle.value=Math.min(360,+angle.value+90);update()});
+ $('reset').addEventListener('click',()=>{angle.value=45;xr.value=2;yr.value=1;showVectors=false;$('toggleVectors').textContent='벡터 성분 보기';update()});
+ $('toggleVectors').addEventListener('click',()=>{showVectors=!showVectors;$('toggleVectors').textContent=showVectors?'벡터 성분 숨기기':'벡터 성분 보기';update()});
+ const grid=$('grid');let g='';
+ for(let v=-6;v<=6;v++){let pos=origin+v*scale;g+=`<line class="gridline" x1="${pos}" y1="20" x2="${pos}" y2="320"/><line class="gridline" x1="20" y1="${pos}" x2="320" y2="${pos}"/>`}
+ grid.innerHTML=g;update();
+})();
+</script>
+</body>
+</html>
